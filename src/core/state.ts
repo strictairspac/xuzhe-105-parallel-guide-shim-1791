@@ -2,11 +2,12 @@ import { fields, seedRecords } from '../domain/records'
 import { controls } from '../domain/controls'
 import { readState, writeState } from './storage'
 import { evaluate } from '../domain/analysis'
+import { alignRuns } from '../domain/recheck'
 import { validateFields } from './validation'
-import type { Item, Parameters, Role, Snapshot, State } from './types'
+import type { Item, Parameters, Recheck, Role, Snapshot, State } from './types'
 
 export function createWorkspace() {
-  let current: State = readState() ?? { items: structuredClone(seedRecords), runs: [], handoffs: [], role: 'operator' }
+  let current: State = readState() ?? { items: structuredClone(seedRecords), runs: [], handoffs: [], rechecks: [], role: 'operator' }
   const observers = new Set<() => void>()
 
   function commit(next: State) {
@@ -51,6 +52,13 @@ export function createWorkspace() {
           scenario,
           parameters: { ...parameters },
           inputs: items.map(item => item.name + ' · ' + item.id),
+          samples: items.map(item => ({
+            id: item.id,
+            name: item.name,
+            position: Number(item.values.position),
+            reference: Number(item.values.reference),
+            guide: Number(item.values.guide),
+          })),
           result: evaluate(items, parameters),
         }
         return commit({ ...current, runs: [run, ...current.runs] })
@@ -65,6 +73,20 @@ export function createWorkspace() {
       if (current.handoffs.some(handoff => handoff.runId === runId)) return '这份记录已签发。'
       const handoffs = [{ runId, at: new Date().toISOString(), note: note.trim() }, ...current.handoffs]
       return commit({ ...current, handoffs })
+    },
+    review(leftRunId: string, rightRunId: string) {
+      if (current.role === 'reader') return '访客仅可查看已有结论。'
+      const left = current.runs.find(run => run.id === leftRunId)
+      const right = current.runs.find(run => run.id === rightRunId)
+      if (!left || !right || left.id === right.id) return '请选择两份不同的已保存演算。'
+      let aligned: Omit<Recheck, 'id' | 'at'>
+      try {
+        aligned = alignRuns(left, right, current.items)
+      } catch {
+        return '复核演算未完成，请检查两份演算的原始读数。'
+      }
+      const recheck: Recheck = { ...aligned, id: crypto.randomUUID(), at: new Date().toISOString() }
+      return commit({ ...current, rechecks: [recheck, ...current.rechecks] })
     },
   }
 }

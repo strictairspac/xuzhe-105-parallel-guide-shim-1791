@@ -40,7 +40,19 @@
 .comparison-controls, .comparison-summaries, .comparison-group { margin-bottom: 1rem; }
 .comparison-controls .actions { margin-top: 1rem; flex-wrap: wrap; }
 .comparison-summaries h2 { margin-bottom: 0; }
+.comparison-summaries p { margin-bottom: 10px; }
 .comparison-group table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .comparison-group th, .comparison-group td { padding: .6rem .35rem; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
 .comparison-group tbody tr { border-top: 1px solid var(--line); }
 .comparison-group .pill { margin-block: .2rem; }
+.comparison-group h3 { margin-top: 1.2rem; }
+.source-facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; column-gap: 14px; row-gap: 4px; font-size: 13px; }
+.source-facts dt { color: var(--muted); }
+.source-facts dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.source-facts dd span { display: inline-block; margin-inline-end: 14px; }
+.caliber-note { margin: 12px 0 0; padding: 10px 13px; background: var(--panel-strong); border-left: 3px solid var(--warn); font-size: 13px; color: var(--fg); }
+.recheck-verdict { margin: 14px 0; padding: 13px 16px; border-left: 4px solid var(--line); background: var(--bg); }
+.recheck-verdict[data-tone=good] { border-left-color: var(--good); }
+.recheck-verdict[data-tone=warn] { border-left-color: var(--warn); }
+.recheck-verdict h3 { margin-top: 0; }
+.recheck-verdict p { margin-bottom: 0; font-size: 13px; }
